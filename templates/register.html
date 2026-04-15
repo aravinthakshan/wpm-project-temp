@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+{% include "base_head.html" %}
+<title>Clinical Sanctuary | Register</title>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<div class="min-h-screen flex items-center justify-center px-4 py-12">
+<div class="w-full max-w-md">
+<div class="text-center mb-10">
+<div class="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-on-primary mx-auto mb-6">
+<span class="material-symbols-outlined text-3xl">health_and_safety</span>
+</div>
+<h1 class="text-3xl font-extrabold text-blue-900 tracking-tight">Create Account</h1>
+<p class="text-on-surface-variant text-sm mt-2">Register as a patient or doctor — admin approval required</p>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-8 shadow-lg border border-outline-variant/10">
+{% if success %}
+<div class="text-center py-6">
+<div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center text-green-600 mx-auto mb-4">
+<span class="material-symbols-outlined text-3xl">check_circle</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-2">Registration Submitted!</h3>
+<p class="text-sm text-on-surface-variant mb-6">Your account is pending admin approval. You'll be able to sign in once approved.</p>
+<a href="{% url 'login' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-on-primary rounded-full font-semibold text-sm hover:opacity-90 transition-all">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+Back to Login
+</a>
+</div>
+{% else %}
+{% if error %}
+<div class="mb-6 p-4 rounded-xl bg-error-container text-on-error-container text-sm font-medium flex items-center gap-3">
+<span class="material-symbols-outlined text-lg">error</span>
+{{ error }}
+</div>
+{% endif %}
+<form method="post" class="space-y-4" id="register-form">
+{% csrf_token %}
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">First Name</label>
+<input name="first_name" type="text" required placeholder="John" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all placeholder:text-slate-400"/>
+</div>
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Last Name</label>
+<input name="last_name" type="text" required placeholder="Doe" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all placeholder:text-slate-400"/>
+</div>
+</div>
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Email Address</label>
+<input name="email" type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all placeholder:text-slate-400"/>
+</div>
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Password</label>
+<input name="password" type="password" required placeholder="Min 6 characters" minlength="6" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all placeholder:text-slate-400"/>
+</div>
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">I am a</label>
+<div class="grid grid-cols-2 gap-3">
+<label class="flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all border-primary bg-primary-fixed/10" id="role-patient-label">
+<input type="radio" name="role" value="patient" checked class="hidden" id="role-patient"/>
+<span class="material-symbols-outlined text-primary">person</span>
+<span class="font-semibold text-sm">Patient</span>
+</label>
+<label class="flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all border-slate-200" id="role-doctor-label">
+<input type="radio" name="role" value="doctor" class="hidden" id="role-doctor"/>
+<span class="material-symbols-outlined text-slate-400">stethoscope</span>
+<span class="font-semibold text-sm text-slate-500">Doctor</span>
+</label>
+</div>
+</div>
+<div id="patient-fields" class="space-y-4">
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Date of Birth</label>
+<input name="date_of_birth" type="date" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all"/>
+</div>
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Blood Type</label>
+<select name="blood_type" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all">
+<option value="">Select</option>
+<option value="A+">A+</option><option value="A-">A-</option>
+<option value="B+">B+</option><option value="B-">B-</option>
+<option value="AB+">AB+</option><option value="AB-">AB-</option>
+<option value="O+">O+</option><option value="O-">O-</option>
+</select>
+</div>
+</div>
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Weight (lbs)</label>
+<input name="weight" type="number" step="0.1" placeholder="e.g. 165" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all placeholder:text-slate-400"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Emergency Contact</label>
+<input name="emergency_contact" type="text" placeholder="Contact name" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all placeholder:text-slate-400"/>
+</div>
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Emergency Phone</label>
+<input name="emergency_phone" type="tel" placeholder="(555) 000-0000" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all placeholder:text-slate-400"/>
+</div>
+</div>
+</div>
+<div id="doctor-fields" class="space-y-4 hidden">
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Specialization</label>
+<input name="specialization" type="text" placeholder="e.g. Cardiologist" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all placeholder:text-slate-400"/>
+</div>
+<div>
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">Department</label>
+<select name="department" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all">
+<option value="">Select department</option>
+{% for dept in departments %}
+<option value="{{ dept.id }}">{{ dept.name }}</option>
+{% endfor %}
+</select>
+</div>
+</div>
+<button type="submit" class="w-full py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-full font-bold text-sm shadow-lg shadow-primary/20 hover:opacity-90 transition-all flex items-center justify-center gap-2 mt-2">
+Register
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</form>
+<div class="mt-6 pt-6 border-t border-slate-100 text-center">
+<p class="text-sm text-on-surface-variant">Already have an account? <a href="{% url 'login' %}" class="text-primary font-semibold hover:underline">Sign in</a></p>
+</div>
+{% endif %}
+</div>
+</div>
+</div>
+<script>
+const patientRadio = document.getElementById('role-patient');
+const doctorRadio = document.getElementById('role-doctor');
+const patientLabel = document.getElementById('role-patient-label');
+const doctorLabel = document.getElementById('role-doctor-label');
+const doctorFields = document.getElementById('doctor-fields');
+const patientFields = document.getElementById('patient-fields');
+
+function updateRoleUI() {
+    if (doctorRadio.checked) {
+        doctorFields.classList.remove('hidden');
+        patientFields.classList.add('hidden');
+        doctorLabel.classList.add('border-primary', 'bg-primary-fixed/10');
+        doctorLabel.classList.remove('border-slate-200');
+        doctorLabel.querySelector('span:first-of-type').classList.add('text-primary');
+        doctorLabel.querySelector('span:first-of-type').classList.remove('text-slate-400');
+        doctorLabel.querySelector('span:last-of-type').classList.remove('text-slate-500');
+        patientLabel.classList.remove('border-primary', 'bg-primary-fixed/10');
+        patientLabel.classList.add('border-slate-200');
+        patientLabel.querySelector('span:first-of-type').classList.remove('text-primary');
+        patientLabel.querySelector('span:first-of-type').classList.add('text-slate-400');
+        patientLabel.querySelector('span:last-of-type').classList.add('text-slate-500');
+    } else {
+        doctorFields.classList.add('hidden');
+        patientFields.classList.remove('hidden');
+        patientLabel.classList.add('border-primary', 'bg-primary-fixed/10');
+        patientLabel.classList.remove('border-slate-200');
+        patientLabel.querySelector('span:first-of-type').classList.add('text-primary');
+        patientLabel.querySelector('span:first-of-type').classList.remove('text-slate-400');
+        patientLabel.querySelector('span:last-of-type').classList.remove('text-slate-500');
+        doctorLabel.classList.remove('border-primary', 'bg-primary-fixed/10');
+        doctorLabel.classList.add('border-slate-200');
+        doctorLabel.querySelector('span:first-of-type').classList.remove('text-primary');
+        doctorLabel.querySelector('span:first-of-type').classList.add('text-slate-400');
+        doctorLabel.querySelector('span:last-of-type').classList.add('text-slate-500');
+    }
+}
+patientRadio.addEventListener('change', updateRoleUI);
+doctorRadio.addEventListener('change', updateRoleUI);
+</script>
+</body></html>

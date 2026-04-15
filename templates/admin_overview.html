@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+{% include "base_head.html" %}
+<title>Clinical Sanctuary | Admin Overview</title>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-slate-50 border-r border-slate-200/50 flex flex-col py-6 px-4 z-50">
+<div class="mb-10 px-2">
+<h1 class="font-bold text-blue-900 text-xl tracking-tight">Sanctuary Health</h1>
+<p class="text-xs text-slate-500 font-medium">Central Hub</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 bg-blue-50 text-blue-700 border-r-4 border-blue-700 font-medium transition-all duration-200 ease-in-out" href="{% url 'admin_overview' %}">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+</nav>
+<div class="pt-6 border-t border-slate-200/50 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 transition-all duration-200 ease-in-out" href="{% url 'logout' %}">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-slate-50/80 backdrop-blur-xl border-b border-slate-200/50 flex justify-between items-center w-full px-8 py-4 shadow-sm">
+<div class="flex items-center gap-8">
+<h2 class="text-xl font-bold tracking-tight text-blue-900">Clinical Sanctuary</h2>
+</div>
+<div class="flex items-center gap-4">
+<div class="h-8 w-px bg-slate-200 mx-2"></div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<p class="text-sm font-semibold text-blue-900 leading-none">{{ request.user.get_full_name }}</p>
+<p class="text-xs text-slate-500">System Administrator</p>
+</div>
+{% if request.user.profile_image %}
+<img alt="Admin profile" class="w-10 h-10 rounded-full object-cover ring-2 ring-white" src="{{ request.user.profile_image }}"/>
+{% else %}
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary text-xs font-bold ring-2 ring-white">
+{{ request.user.first_name|first }}{{ request.user.last_name|first }}
+</div>
+{% endif %}
+</div>
+</div>
+</header>
+<!-- Dashboard Content -->
+<div class="p-8 max-w-7xl mx-auto space-y-8">
+
+{% if messages %}
+<div class="space-y-2">
+{% for message in messages %}
+<div class="p-4 rounded-xl {% if message.tags == 'success' %}bg-green-50 text-green-700{% else %}bg-red-50 text-red-700{% endif %} text-sm font-medium flex items-center gap-3">
+<span class="material-symbols-outlined text-lg">{% if message.tags == 'success' %}check_circle{% else %}error{% endif %}</span>
+{{ message }}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<!-- Hero Stat Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-4">
+<span class="p-2 bg-secondary-container rounded-lg">
+<span class="material-symbols-outlined text-on-secondary-container" data-icon="group">group</span>
+</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium">Total Patients</p>
+<p class="text-3xl font-bold mt-1">{{ total_patients }}</p>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-4">
+<span class="p-2 bg-tertiary-fixed rounded-lg">
+<span class="material-symbols-outlined text-on-tertiary-fixed" data-icon="medical_services">medical_services</span>
+</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium">Active Doctors</p>
+<p class="text-3xl font-bold mt-1">{{ total_doctors }}</p>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-4">
+<span class="p-2 bg-primary-fixed rounded-lg">
+<span class="material-symbols-outlined text-primary" data-icon="event">event</span>
+</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium">Appointments Today</p>
+<p class="text-3xl font-bold mt-1">{{ total_appointments_today }}</p>
+</div>
+</div>
+</div>
+
+<!-- Pending Approvals -->
+{% if pending_users %}
+<section class="bg-surface-container-lowest rounded-xl p-8 shadow-sm border-l-4 border-tertiary">
+<div class="mb-6">
+<h4 class="text-lg font-bold text-blue-900 flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary">pending_actions</span>
+Pending Account Approvals
+</h4>
+<p class="text-sm text-on-surface-variant mt-1">{{ pending_users.count }} user{{ pending_users.count|pluralize }} waiting for approval</p>
+</div>
+<div class="space-y-3">
+{% for puser in pending_users %}
+<div class="flex items-center justify-between bg-white p-5 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+{% if puser.profile_image %}
+<img alt="{{ puser.get_full_name }}" class="w-full h-full object-cover rounded-full" src="{{ puser.profile_image }}"/>
+{% else %}
+<span class="material-symbols-outlined">person</span>
+{% endif %}
+</div>
+<div>
+<h5 class="font-bold text-on-surface">{{ puser.get_full_name }}</h5>
+<p class="text-xs text-on-surface-variant">{{ puser.email }} &bull;
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {% if puser.role == 'doctor' %}bg-primary-fixed text-primary{% else %}bg-secondary-container text-on-secondary-container{% endif %}">
+{{ puser.get_role_display }}
+</span>
+</p>
+</div>
+</div>
+<div class="flex gap-2">
+<form method="post" action="{% url 'admin_approve_user' puser.pk %}" class="inline">
+{% csrf_token %}
+<input type="hidden" name="action" value="approve"/>
+<button type="submit" class="px-5 py-2 rounded-full bg-green-50 text-green-600 text-sm font-bold hover:bg-green-100 transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm">check</span>
+Approve
+</button>
+</form>
+<form method="post" action="{% url 'admin_approve_user' puser.pk %}" class="inline">
+{% csrf_token %}
+<input type="hidden" name="action" value="reject"/>
+<button type="submit" onclick="return confirm('Reject and remove this user?')" class="px-5 py-2 rounded-full bg-red-50 text-red-500 text-sm font-bold hover:bg-red-100 transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm">close</span>
+Reject
+</button>
+</form>
+</div>
+</div>
+{% endfor %}
+</div>
+</section>
+{% endif %}
+
+<!-- Scheduling Management Table -->
+<section class="bg-surface-container-low rounded-xl p-8 overflow-hidden">
+<div class="flex justify-between items-end mb-10">
+<div>
+<h4 class="text-2xl font-bold text-blue-900 tracking-tight">System-Wide Schedule</h4>
+<p class="text-on-surface-variant mt-1">Managing {{ departments.count }} department{{ departments.count|pluralize }} today</p>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-separate border-spacing-y-4">
+<thead>
+<tr class="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest">
+<th class="pb-4 pl-6">Department</th>
+<th class="pb-4">Lead Specialist</th>
+<th class="pb-4">Activity</th>
+<th class="pb-4">Appointments</th>
+<th class="pb-4">Resource Level</th>
+</tr>
+</thead>
+<tbody>
+{% for entry in schedule_entries %}
+<tr class="bg-surface-container-lowest group hover:bg-slate-50 transition-colors">
+<td class="py-5 pl-6 rounded-l-xl">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+<span class="material-symbols-outlined">{{ entry.department.icon }}</span>
+</div>
+<div>
+<p class="font-bold text-blue-900 text-sm">{{ entry.department.name }}</p>
+<p class="text-xs text-slate-400">{{ entry.department.location }}</p>
+</div>
+</div>
+</td>
+<td class="py-5">
+<p class="text-sm font-medium">{% if entry.lead %}Dr. {{ entry.lead.user.get_full_name }}{% else %}Unassigned{% endif %}</p>
+</td>
+<td class="py-5">
+<span class="text-xs font-bold text-primary-container px-3 py-1 bg-primary-fixed rounded-full">Active</span>
+</td>
+<td class="py-5">
+<p class="text-sm font-mono text-slate-500">{{ entry.count }} today</p>
+</td>
+<td class="py-5 rounded-r-xl">
+<div class="flex items-center gap-2">
+<div class="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: {% widthratio entry.count 10 100 %}%"></div>
+</div>
+<span class="text-xs font-bold text-slate-400">{% if entry.count > 5 %}High{% elif entry.count > 2 %}Med{% else %}Low{% endif %}</span>
+</div>
+</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="5" class="py-8 text-center text-on-surface-variant">No departments configured yet.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+</body></html>
